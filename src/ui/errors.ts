@@ -9,6 +9,8 @@ export const EXIT_INTERRUPTED = 2;
 export const EXIT_QUOTA_EXHAUSTED = 3;
 export const EXIT_NOT_AUTHENTICATED = 4;
 export const EXIT_API_ERROR = 5;
+/** `pr-check` couldn't reach a result: the scan failed, timed out, or the PR moved on. */
+export const EXIT_CHECK_INCOMPLETE = 6;
 
 /**
  * Central error → exit code mapper. Every command's top-level catch routes

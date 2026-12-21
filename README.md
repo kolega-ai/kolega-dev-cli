@@ -158,6 +158,68 @@ kolega quota
 
 Shows your current-period usage for PRs, SAST scans, deep AI scans, and repository slots.
 
+### Pull request secrets check
+
+```sh
+kolega pr-check [repo-id] [--pr <n>] [--sha <sha>] [--timeout <minutes>] [--interval <seconds>]
+```
+
+Checks whether a pull request (GitHub) or merge request (GitLab) adds secrets, waits for the result, and exits `1` if it does. Built for CI: see [Block pull requests that add secrets](#block-pull-requests-that-add-secrets).
+
+- In GitHub Actions `pull_request` workflows and GitLab merge request pipelines, the pull request number and head commit are detected; elsewhere pass `--pr` (and optionally `--sha`).
+- Only secrets on lines the pull request adds count. Findings marked as false positive or ignored in Kolega don't, including the same secret on another branch.
+- Pull requests into a branch other than the repository's default branch are skipped (exit `0`).
+- The repository needs PR scans turned on, with the Secrets engine, in its Pull Requests settings in Kolega.
+
+## Block pull requests that add secrets
+
+Run `kolega pr-check` in CI and make the job required, so a pull request that adds a secret can't merge. Create an API key with the `scan:write` scope in Kolega and store it as a CI secret.
+
+### GitHub Actions
+
+```yaml
+# .github/workflows/kolega-secrets.yml
+name: Kolega secrets check
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: kolega-ai/kolega-dev-cli@v2.8.0
+        with:
+          token: ${{ secrets.KOLEGA_TOKEN }}
+          repository: <repo-id> # or omit if your workspace has one repository
+```
+
+Then make the job a required status check in the branch protection rules for `main`.
+
+GitHub doesn't give repository secrets to workflows run for pull requests from forks, so the check can't run there. If your repository is connected through the Kolega GitHub App, its "Kolega / Secrets" check covers every pull request (turn on "Block merge when a PR adds a secret" in the repository's Pull Requests settings). That check is also safer to require: a pull request can edit its own workflow file, but not a check that Kolega posts.
+
+### GitLab CI
+
+```yaml
+# .gitlab-ci.yml
+include:
+  - remote: https://raw.githubusercontent.com/kolega-ai/kolega-dev-cli/v2.8.0/ci/kolega-secrets.gitlab-ci.yml
+
+variables:
+  KOLEGA_REPOSITORY: <repo-id> # or omit if your workspace has one repository
+```
+
+Add `KOLEGA_TOKEN` as a masked CI/CD variable, and turn on **Pipelines must succeed** in the project's merge request settings.
+
+### Any other CI
+
+```sh
+KOLEGA_TOKEN=kcp_live_... npx -y @kolegaai/cli pr-check <repo-id> --pr <number> --sha <commit>
+```
+
+### When a secret is found
+
+The output lists each secret with a link to it in Kolega. Rotate any that are real. For a false positive, mark it as a false positive in Kolega and re-run the job, or add a `pragma: allowlist secret` comment to the line.
+
 ## MCP Server (Claude Code, Cursor, Claude Desktop)
 
 The CLI ships a [Model Context Protocol](https://modelcontextprotocol.io) server so coding agents can
@@ -267,14 +329,17 @@ kolega fixes diff default <fix-id> --json | jq -r '.diff' > fix.patch
 
 ## Exit Codes
 
-| Code | Meaning                   |
-| ---- | ------------------------- |
-| `0`  | Success                   |
-| `1`  | Generic error             |
-| `2`  | User interrupted (Ctrl+C) |
-| `3`  | Quota exhausted           |
-| `4`  | Not authenticated         |
-| `5`  | API error                 |
+| Code | Meaning                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------ |
+| `0`  | Success                                                                                    |
+| `1`  | Generic error                                                                              |
+| `2`  | User interrupted (Ctrl+C)                                                                  |
+| `3`  | Quota exhausted                                                                            |
+| `4`  | Not authenticated                                                                          |
+| `5`  | API error                                                                                  |
+| `6`  | `pr-check` couldn't finish (scan failed, timed out, or the pull request has newer commits) |
+
+`pr-check` exits `1` when the pull request adds secrets.
 
 ## Development
 
