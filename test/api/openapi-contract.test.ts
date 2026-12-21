@@ -16,6 +16,7 @@ import {
   refineFix,
 } from "../../src/api/fixes.js";
 import { getMe } from "../../src/api/me.js";
+import { getSecretsCheck, requestSecretsCheck } from "../../src/api/pull-requests.js";
 import { getQuotaBalance } from "../../src/api/quotas.js";
 import {
   addPublicRepository,
@@ -32,6 +33,7 @@ import {
 
 type SchemaNode = {
   $ref?: string;
+  anyOf?: SchemaNode[];
   properties?: Record<string, unknown>;
   required?: string[];
 };
@@ -87,6 +89,9 @@ function schema(name: string): SchemaNode {
 }
 
 function resolveRef(node: SchemaNode): SchemaNode {
+  // An optional body is `anyOf: [<schema>, null]`.
+  const referenced = node.anyOf?.find((option) => option.$ref);
+  if (referenced) return resolveRef(referenced);
   return node.$ref ? schema(node.$ref.split("/").pop()!) : node;
 }
 
@@ -141,6 +146,8 @@ async function everyApiCall(): Promise<Call[]> {
   await refineFix(c, r, "fix-1", { instructions: "keep the public API" });
   await cancelFix(c, r, "fix-1");
   await createFixPullRequests(c, r, "fix-1", { title: "Fix", body: "Body", branch_name: "fix-1" });
+  await requestSecretsCheck(c, r, 7, { head_sha: "abc1234" });
+  await getSecretsCheck(c, r, 7, "abc1234");
   return calls;
 }
 

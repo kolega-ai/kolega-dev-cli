@@ -400,6 +400,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/{repository_id}/pull-requests/{pr_number}/secrets-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Secrets Check
+         * @description The secrets check result for a pull request.
+         */
+        get: operations["get_secrets_check_api_v1_repositories__repository_id__pull_requests__pr_number__secrets_check_get"];
+        put?: never;
+        /**
+         * Request Secrets Check
+         * @description Start or join the secrets check for a pull request's head commit.
+         */
+        post: operations["request_secrets_check_api_v1_repositories__repository_id__pull_requests__pr_number__secrets_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quotas/balance": {
         parameters: {
             query?: never;
@@ -428,6 +452,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AdminOrganizationLookupItem
+         * @description An organization matched by the admin organization lookup.
+         */
+        AdminOrganizationLookupItem: {
+            /** Organization Id */
+            organization_id: string;
+            /** Name */
+            name: string;
+            /** Owner Email */
+            owner_email?: string | null;
+            /** Matched User Email */
+            matched_user_email?: string | null;
+            /** Matched User Role */
+            matched_user_role?: string | null;
+            /**
+             * Has Quota Override
+             * @default false
+             */
+            has_quota_override: boolean;
+            /** Created At */
+            created_at?: string | null;
+        };
+        /**
+         * AdminOrganizationLookupResponse
+         * @description Organizations matching an admin lookup query.
+         */
+        AdminOrganizationLookupResponse: {
+            /** Items */
+            items: components["schemas"]["AdminOrganizationLookupItem"][];
+        };
         /**
          * AdminResetPasswordRequest
          * @description Request model for admin-initiated password reset.
@@ -687,6 +742,12 @@ export interface components {
              * @description Enabled PR/MR scan engines for this repository
              */
             pr_scan_engines?: components["schemas"]["PrScanEngine"][];
+            /**
+             * Pr Block On Secrets
+             * @description Post a failing GitHub check when a PR adds a secret, so branch protection can block the merge
+             * @default false
+             */
+            pr_block_on_secrets: boolean;
         };
         /**
          * ApplicationResponse
@@ -782,11 +843,6 @@ export interface components {
              * @description Updated repository list
              */
             repositories?: components["schemas"]["ApplicationRepository"][] | null;
-            /**
-             * Archived
-             * @description Whether the application is archived
-             */
-            archived?: boolean | null;
         };
         /**
          * AssessmentCostSummary
@@ -1035,8 +1091,6 @@ export interface components {
         };
         /** BundleTopupResponse */
         BundleTopupResponse: {
-            /** Payment Url */
-            payment_url?: string | null;
             /** Checkout */
             checkout?: {
                 [key: string]: unknown;
@@ -1253,19 +1307,6 @@ export interface components {
             /** Connections */
             connections?: components["schemas"]["CodeCommitConnectionItem"][];
         };
-        /** CommitFilesRequest */
-        CommitFilesRequest: {
-            /** Repo Full Name */
-            repo_full_name: string;
-            /** Branch */
-            branch: string;
-            /** Files */
-            files: {
-                [key: string]: unknown;
-            }[];
-            /** Commit Message */
-            commit_message: string;
-        };
         /**
          * ComplianceOverviewResponseV2
          * @description Aggregated compliance overview response for dashboard display.
@@ -1320,71 +1361,25 @@ export interface components {
             computedAt?: string | null;
         };
         /**
-         * ConversationMessage
-         * @description Message in a conversation for suggestion generation.
+         * CreatePRRequest
+         * @description Request model for creating a PR from a fix.
          */
-        ConversationMessage: {
+        CreatePRRequest: {
             /**
-             * Role
-             * @description Message role
-             * @enum {string}
+             * Title
+             * @description PR title (auto-generated by LLM if not provided)
              */
-            role: "user" | "assistant" | "system";
+            title?: string | null;
             /**
-             * Content
-             * @description Message content
+             * Body
+             * @description PR body in markdown (auto-generated by LLM if not provided)
              */
-            content: string;
-        };
-        /** CreateBranchRequest */
-        CreateBranchRequest: {
+            body?: string | null;
             /**
-             * Repo Full Name
-             * @description owner/repo
+             * Branch Name
+             * @description Custom branch name (auto-generated if not provided)
              */
-            repo_full_name: string;
-            /** Branch Name */
-            branch_name: string;
-            /**
-             * From Branch
-             * @default main
-             */
-            from_branch: string;
-        };
-        /**
-         * CreateMemoryRequest
-         * @description Request to create a new memory.
-         */
-        CreateMemoryRequest: {
-            /**
-             * Memory Type
-             * @description Type of memory
-             * @enum {string}
-             */
-            memory_type: "fact" | "preference" | "event" | "action";
-            /**
-             * Content
-             * @description Memory content
-             */
-            content: string;
-        };
-        /**
-         * CreateMemoryResponse
-         * @description Response for async memory creation.
-         */
-        CreateMemoryResponse: {
-            /**
-             * Status
-             * @description Request status
-             * @default accepted
-             * @constant
-             */
-            status: "accepted";
-            /**
-             * Task Id
-             * @description Celery task ID for tracking
-             */
-            task_id: string;
+            branch_name?: string | null;
         };
         /**
          * CreatePRResponse
@@ -1400,46 +1395,6 @@ export interface components {
             errors?: {
                 [key: string]: unknown;
             }[];
-        };
-        /**
-         * CreateRejectedMemoryRequest
-         * @description Request to create a rejected memory.
-         */
-        CreateRejectedMemoryRequest: {
-            /**
-             * Memory Type
-             * @description Type of memory
-             * @enum {string}
-             */
-            memory_type: "fact" | "preference" | "event" | "action";
-            /**
-             * Content
-             * @description Memory content
-             */
-            content: string;
-            /**
-             * Reason
-             * @description Reason for rejection
-             */
-            reason?: string | null;
-        };
-        /**
-         * CreateRejectedMemoryResponse
-         * @description Response for async rejected memory creation.
-         */
-        CreateRejectedMemoryResponse: {
-            /**
-             * Status
-             * @description Request status
-             * @default accepted
-             * @constant
-             */
-            status: "accepted";
-            /**
-             * Task Id
-             * @description Celery task ID for tracking
-             */
-            task_id: string;
         };
         /**
          * DataSensitivity
@@ -1770,6 +1725,11 @@ export interface components {
              * @description Enclosing function/class name used by v3 fingerprinting (empty when unknown)
              */
             enclosing_symbol?: string | null;
+            /**
+             * Secret Hash
+             * @description detect-secrets hash of the secret value (secrets findings)
+             */
+            secret_hash?: string | null;
             /** @description Severity level */
             severity: components["schemas"]["FindingSeverity"];
             /** @description Severity assigned by the initial scan, before any reclassification */
@@ -1864,6 +1824,11 @@ export interface components {
              * @description Commit SHA for PR/MR findings
              */
             pr_commit_hash?: string | null;
+            /**
+             * Needs Review
+             * @description Whether the scanner requests automatic assessment
+             */
+            needs_review?: boolean | null;
             /** @description Status of vulnerability assessment */
             assessment_status?: components["schemas"]["AssessmentStatus"] | null;
             /**
@@ -2462,6 +2427,11 @@ export interface components {
              * @description Enclosing function/class name used by v3 fingerprinting (empty when unknown)
              */
             enclosing_symbol?: string | null;
+            /**
+             * Secret Hash
+             * @description detect-secrets hash of the secret value (secrets findings)
+             */
+            secret_hash?: string | null;
             /** @description Severity level */
             severity: components["schemas"]["FindingSeverity"];
             /** @description Severity assigned by the initial scan, before any reclassification */
@@ -2556,6 +2526,11 @@ export interface components {
              * @description Commit SHA for PR/MR findings
              */
             pr_commit_hash?: string | null;
+            /**
+             * Needs Review
+             * @description Whether the scanner requests automatic assessment
+             */
+            needs_review?: boolean | null;
             /** @description Status of vulnerability assessment */
             assessment_status?: components["schemas"]["AssessmentStatus"] | null;
             /**
@@ -2861,6 +2836,11 @@ export interface components {
              */
             repo_full_name: string;
             /**
+             * Provider Repository Id
+             * @description Provider-native repository id (GitHub repository id); unlike the name, survives renames
+             */
+            provider_repository_id?: string | null;
+            /**
              * Branch Name
              * @description Branch created for the fix
              */
@@ -3161,50 +3141,6 @@ export interface components {
             score: components["schemas"]["Score"];
             /** Groups */
             groups: components["schemas"]["GroupData"][];
-        };
-        /**
-         * GenerateSuggestionsRequest
-         * @description Request to generate memory suggestions from conversation.
-         */
-        GenerateSuggestionsRequest: {
-            /**
-             * Messages
-             * @description Conversation messages
-             */
-            messages: components["schemas"]["ConversationMessage"][];
-            /**
-             * Limit
-             * @description Max number of suggestions
-             * @default 5
-             */
-            limit: number;
-        };
-        /** GitHubConnectResponse */
-        GitHubConnectResponse: {
-            /** Authorization Url */
-            authorization_url: string;
-            /** State */
-            state: string;
-        };
-        /** GitHubStatusResponse */
-        GitHubStatusResponse: {
-            /**
-             * Connected
-             * @default false
-             */
-            connected: boolean;
-            /** Github Username */
-            github_username?: string | null;
-            /** Github Email */
-            github_email?: string | null;
-            /** Scopes */
-            scopes?: string[];
-            /** Connected At */
-            connected_at?: string | null;
-            /** Avatar Url */
-            avatar_url?: string | null;
-            /** Manage Url */
-            manage_url?: string | null;
         };
         /**
          * GroupData
@@ -3683,66 +3619,6 @@ export interface components {
             resolved_at: string;
         };
         /**
-         * MCPServerConfig
-         * @description Configuration for a Model Context Protocol (MCP) server.
-         */
-        MCPServerConfig: {
-            /** Id */
-            id?: string;
-            /** Name */
-            name: string;
-            /**
-             * Type
-             * @default streamable_http
-             * @enum {string}
-             */
-            type: "streamable_http" | "sse";
-            /** Url */
-            url?: string | null;
-            /**
-             * Headers
-             * @default {}
-             */
-            headers: {
-                [key: string]: string;
-            };
-            /**
-             * Env
-             * @default {}
-             */
-            env: {
-                [key: string]: string;
-            };
-            /**
-             * Auth Type
-             * @default none
-             * @enum {string}
-             */
-            auth_type: "none" | "headers" | "oauth";
-            /** Oauth Scopes */
-            oauth_scopes?: string[];
-            /**
-             * Enabled
-             * @default false
-             */
-            enabled: boolean;
-            /**
-             * Status
-             * @default pending
-             * @enum {string}
-             */
-            status: "pending" | "verified" | "failed";
-            /** Error Message */
-            error_message?: string | null;
-            /** Command */
-            command?: string | null;
-            /**
-             * Args
-             * @default []
-             */
-            args: string[];
-        };
-        /**
          * MemberListResponse
          * @description Response model for listing organization members.
          */
@@ -3751,89 +3627,6 @@ export interface components {
             members: components["schemas"]["OrganizationMemberResponse"][];
             /** Total */
             total: number;
-        };
-        /**
-         * Memory
-         * @description Memory model representing a stored memory from Funes API.
-         */
-        Memory: {
-            /**
-             * Id
-             * @description Unique memory identifier from Funes
-             */
-            id: string;
-            /**
-             * Workspace Id
-             * @description Workspace ID (used as user_id in Funes)
-             */
-            workspace_id: string;
-            /**
-             * Memory Type
-             * @description Type of memory
-             * @enum {string}
-             */
-            memory_type: "fact" | "preference" | "event" | "action";
-            /**
-             * Content
-             * @description Memory content
-             */
-            content: string;
-            /**
-             * Created At
-             * Format: date-time
-             * @description Creation timestamp
-             */
-            created_at: string;
-            /**
-             * Active
-             * @description Whether memory is active
-             * @default true
-             */
-            active: boolean;
-        };
-        /**
-         * MemoryListResponse
-         * @description Response containing list of memories.
-         */
-        MemoryListResponse: {
-            /**
-             * Memories
-             * @description List of memories
-             */
-            memories?: components["schemas"]["Memory"][];
-        };
-        /**
-         * MemorySuggestion
-         * @description Memory suggestion from Funes AI.
-         */
-        MemorySuggestion: {
-            /**
-             * Memory Type
-             * @description Suggested memory type
-             * @enum {string}
-             */
-            memory_type: "fact" | "preference" | "event" | "action";
-            /**
-             * Content
-             * @description Suggested memory content
-             */
-            content: string;
-            /**
-             * Rationale
-             * @description Explanation for why this should be remembered
-             */
-            rationale: string;
-        };
-        /**
-         * MemorySuggestionsResponse
-         * @description Response containing memory suggestions.
-         */
-        MemorySuggestionsResponse: {
-            /**
-             * Suggestions
-             * @description List of suggested memories
-             */
-            suggestions?: components["schemas"]["MemorySuggestion"][];
         };
         /**
          * Message
@@ -4415,6 +4208,11 @@ export interface components {
              */
             max_applications?: number | null;
             /**
+             * Max Public Repositories
+             * @description Max active public repositories (-1 = unlimited, null = default)
+             */
+            max_public_repositories?: number | null;
+            /**
              * Reason
              * @description Reason for the override
              */
@@ -4740,6 +4538,11 @@ export interface components {
              */
             require_finding_closure_reason: boolean;
             /**
+             * Source Scan Invitation Id
+             * @description Scan invitation this organization was created from, if any
+             */
+            source_scan_invitation_id?: string | null;
+            /**
              * Member Count
              * @description Number of members in the organization
              */
@@ -4900,40 +4703,6 @@ export interface components {
          * @enum {string}
          */
         ProfileConfidence: "high" | "medium" | "low";
-        /**
-         * PromptDebugRequest
-         * @description Request model for prompt debugging.
-         */
-        PromptDebugRequest: {
-            /** Workspace Id */
-            workspace_id: string;
-            /** Agent Type */
-            agent_type: string;
-            /** Mode */
-            mode?: string | null;
-        };
-        /**
-         * PromptDebugResponse
-         * @description Response model for prompt debugging.
-         */
-        PromptDebugResponse: {
-            /** Workspace Id */
-            workspace_id: string;
-            /** Agent Type */
-            agent_type: string;
-            /** Mode */
-            mode: string | null;
-            /** Template Info */
-            template_info: {
-                [key: string]: unknown;
-            } | null;
-            /** Integrations */
-            integrations: string[];
-            /** Prompt Length */
-            prompt_length: number;
-            /** Prompt */
-            prompt: string;
-        };
         /**
          * PublicApiKeySummary
          * @description Safe API key metadata for connection tests.
@@ -5995,6 +5764,76 @@ export interface components {
          * @enum {string}
          */
         PublicScanStatus: "passing" | "failing" | "unknown";
+        /**
+         * PublicSecretsCheckRequest
+         * @description Request body for ``POST /api/v1/repositories/{repository_id}/pull-requests/{pr_number}/secrets-check``.
+         */
+        PublicSecretsCheckRequest: {
+            /**
+             * Head Sha
+             * @description Commit the caller is checking; the request fails with HEAD_MOVED if the pull request moved on.
+             */
+            head_sha?: string | null;
+        };
+        /**
+         * PublicSecretsCheckResponse
+         * @description Whether a pull request adds secrets.
+         */
+        PublicSecretsCheckResponse: {
+            /**
+             * Status
+             * @description pending while scanning; passed or failed when done; skipped when the PR isn't checked.
+             * @enum {string}
+             */
+            status: "pending" | "passed" | "failed" | "skipped";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "scanning" | "clean" | "blocked" | "scan_failed" | "not_default_branch";
+            /** Message */
+            message: string;
+            /** Pr Number */
+            pr_number: number;
+            /** Head Sha */
+            head_sha?: string | null;
+            /**
+             * Scan Id
+             * @description The scan batch for this commit.
+             */
+            scan_id?: string | null;
+            /** Secrets */
+            secrets?: components["schemas"]["PublicSecretsCheckSecret"][];
+            /**
+             * Dismissed Count
+             * @default 0
+             */
+            dismissed_count: number;
+            /**
+             * App Url
+             * @description The scan in the web app.
+             */
+            app_url?: string | null;
+        };
+        /**
+         * PublicSecretsCheckSecret
+         * @description A secret the pull request adds that isn't dismissed.
+         */
+        PublicSecretsCheckSecret: {
+            /** Finding Id */
+            finding_id: string;
+            /** File Path */
+            file_path: string;
+            /** Line */
+            line: number;
+            /** Title */
+            title: string;
+            /**
+             * App Url
+             * @description The finding in the web app, where it can be marked a false positive.
+             */
+            app_url: string;
+        };
         /** QuotaBalanceResponse */
         QuotaBalanceResponse: {
             /**
@@ -6086,8 +5925,6 @@ export interface components {
         };
         /** QuotaTopupResponse */
         QuotaTopupResponse: {
-            /** Payment Url */
-            payment_url?: string | null;
             /** Checkout */
             checkout?: {
                 [key: string]: unknown;
@@ -6096,60 +5933,6 @@ export interface components {
             expires_at?: string | null;
             /** Amount */
             amount: string;
-        };
-        /**
-         * RejectedMemory
-         * @description Rejected memory model from Funes API.
-         */
-        RejectedMemory: {
-            /**
-             * Id
-             * @description Unique rejected memory identifier from Funes
-             */
-            id: string;
-            /**
-             * Workspace Id
-             * @description Workspace ID (used as user_id in Funes)
-             */
-            workspace_id: string;
-            /**
-             * Memory Type
-             * @description Type of memory
-             * @enum {string}
-             */
-            memory_type: "fact" | "preference" | "event" | "action";
-            /**
-             * Content
-             * @description Rejected memory content
-             */
-            content: string;
-            /**
-             * Normalized Content
-             * @description Normalized content for deduplication
-             */
-            normalized_content: string;
-            /**
-             * Reason
-             * @description Reason for rejection
-             */
-            reason?: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             * @description Creation timestamp
-             */
-            created_at: string;
-        };
-        /**
-         * RejectedMemoryListResponse
-         * @description Response containing list of rejected memories.
-         */
-        RejectedMemoryListResponse: {
-            /**
-             * Rejected Memories
-             * @description List of rejected memories
-             */
-            rejected_memories?: components["schemas"]["RejectedMemory"][];
         };
         /**
          * RepoEnvironmentVariableCreate
@@ -7569,11 +7352,6 @@ export interface components {
              * @description Subscription tier name
              */
             tier_name: string;
-            /**
-             * Payment Method Id
-             * @description Saved payment method ID
-             */
-            payment_method_id?: string | null;
         };
         /** SubscriptionResponse */
         SubscriptionResponse: {
@@ -8380,428 +8158,6 @@ export interface components {
              */
             healthy: number;
         };
-        /**
-         * WorkspaceRequest
-         * @description Request model for creating a workspace.
-         */
-        WorkspaceRequest: {
-            /** Directory Path */
-            directory_path: string;
-            /** Name */
-            name?: string | null;
-            /**
-             * Is Sandbox
-             * @default false
-             */
-            is_sandbox: boolean | null;
-            /** Project Template Id */
-            project_template_id?: string | null;
-            /** Git Provider */
-            git_provider?: ("gitlab" | "github") | null;
-            /** Github Repo Full Name */
-            github_repo_full_name?: string | null;
-            /** Github Branch */
-            github_branch?: string | null;
-            /**
-             * Github Private
-             * @default true
-             */
-            github_private: boolean | null;
-            /**
-             * Import Template Into Existing If Empty
-             * @default false
-             */
-            import_template_into_existing_if_empty: boolean | null;
-        };
-        /**
-         * WorkspaceResponse
-         * @description Response model for workspace that includes computed fields.
-         */
-        WorkspaceResponse: {
-            /**
-             * Id
-             * @description Unique identifier for the workspace
-             */
-            id: string;
-            /**
-             * User Id
-             * @description ID of the user who created this workspace
-             */
-            user_id: string;
-            /**
-             * Organization Id
-             * @description Organization this workspace belongs to
-             */
-            organization_id?: string | null;
-            /**
-             * Directory Path
-             * @description Path to the workspace directory
-             */
-            directory_path: string;
-            /**
-             * Name
-             * @description Display name for the workspace
-             */
-            name?: string | null;
-            /**
-             * Subdomain
-             * @description Unique subdomain for the workspace (e.g., 'inquisitive-ocelot-abc012')
-             */
-            subdomain?: string | null;
-            /**
-             * Port
-             * @description Port number for the workspace server
-             * @default 8000
-             */
-            port: number;
-            /**
-             * Created At
-             * Format: date-time
-             * @description Creation timestamp
-             */
-            created_at?: string;
-            /**
-             * Updated At
-             * Format: date-time
-             * @description Last update timestamp
-             */
-            updated_at?: string;
-            /**
-             * Gitlab Project Id
-             * @description GitLab project ID if repository is created
-             */
-            gitlab_project_id?: number | null;
-            /**
-             * Gitlab Project Url
-             * @description GitLab project URL if repository is created
-             */
-            gitlab_project_url?: string | null;
-            /**
-             * Git Url
-             * @description Git clone URL (can be different from gitlab_project_url)
-             */
-            git_url?: string | null;
-            /**
-             * Git Branch
-             * @description Default git branch for sandbox operations
-             * @default main
-             */
-            git_branch: string | null;
-            /**
-             * Git Provider
-             * @description Which git provider backs this workspace
-             * @default gitlab
-             * @enum {string}
-             */
-            git_provider: "gitlab" | "github";
-            /**
-             * Github Repo Full Name
-             * @description GitHub repo full name (owner/repo) when provider is GitHub
-             */
-            github_repo_full_name?: string | null;
-            /**
-             * Is Sandbox
-             * @description Whether this is a cloud sandbox project
-             * @default false
-             */
-            is_sandbox: boolean;
-            /**
-             * Project Template Id
-             * @description ID of template used for initialization
-             */
-            project_template_id?: string | null;
-            /**
-             * Project Mode
-             * @description Project mode: 'vibe' for template-based projects, 'code' for scratch projects
-             * @default code
-             * @enum {string}
-             */
-            project_mode: "vibe" | "code";
-            /**
-             * Mcp Servers
-             * @description List of configured MCP servers
-             */
-            mcp_servers?: components["schemas"]["MCPServerConfig"][];
-            /**
-             * Show Branding
-             * @description Whether Kolega branding should be shown in deployments
-             * @default true
-             */
-            show_branding: boolean;
-            /**
-             * E2B Template Id
-             * @description E2B template ID to use for sandboxes
-             */
-            e2b_template_id?: string | null;
-            /**
-             * Active Sandbox Id
-             * @description ID of currently running sandbox
-             */
-            active_sandbox_id?: string | null;
-            /**
-             * Sandbox Last Used
-             * @description Last time the sandbox was used
-             */
-            sandbox_last_used?: string | null;
-            /**
-             * Sandbox Host
-             * @description Host URL for accessing services on port 9001 in the sandbox
-             */
-            sandbox_host?: string | null;
-            /**
-             * Sandbox Launch Task Id
-             * @description Celery task ID for ongoing sandbox creation
-             */
-            sandbox_launch_task_id?: string | null;
-            /**
-             * Latest Screenshot Url
-             * @description Presigned URL for the latest project screenshot
-             */
-            latest_screenshot_url?: string | null;
-            /**
-             * Latest Screenshot S3 Key
-             * @description S3 key for the latest project screenshot
-             */
-            latest_screenshot_s3_key?: string | null;
-            /**
-             * Latest Screenshot Timestamp
-             * @description When the latest screenshot was taken
-             */
-            latest_screenshot_timestamp?: string | null;
-            /**
-             * Template Slug
-             * @description Slug of the template used for this workspace
-             */
-            template_slug?: string | null;
-            /**
-             * Deployed Url
-             * @description Compute the deployed URL from subdomain and KOLEGA_APPS_DOMAIN environment variable.
-             */
-            readonly deployed_url: string | null;
-        };
-        /**
-         * WorkspaceWithAccess
-         * @description Workspace response model with access control metadata for frontend display.
-         */
-        WorkspaceWithAccess: {
-            /**
-             * Can Access
-             * @description Whether user can access this resource based on plan and integration requirements
-             */
-            can_access: boolean;
-            /**
-             * Can Access Message
-             * @description User-friendly message explaining access restrictions if can_access is False
-             */
-            can_access_message?: string | null;
-            /**
-             * Redirect Modal
-             * @description Modal to open when access is blocked (e.g., 'account')
-             */
-            redirect_modal?: string | null;
-            /**
-             * Redirect Section
-             * @description Section within modal to navigate to (e.g., 'plan', 'integrations')
-             */
-            redirect_section?: string | null;
-            /**
-             * Id
-             * @description Unique identifier for the workspace
-             */
-            id: string;
-            /**
-             * User Id
-             * @description ID of the user who created this workspace
-             */
-            user_id: string;
-            /**
-             * Organization Id
-             * @description Organization this workspace belongs to
-             */
-            organization_id?: string | null;
-            /**
-             * Directory Path
-             * @description Path to the workspace directory
-             */
-            directory_path: string;
-            /**
-             * Name
-             * @description Display name for the workspace
-             */
-            name?: string | null;
-            /**
-             * Subdomain
-             * @description Unique subdomain for the workspace (e.g., 'inquisitive-ocelot-abc012')
-             */
-            subdomain?: string | null;
-            /**
-             * Port
-             * @description Port number for the workspace server
-             * @default 8000
-             */
-            port: number;
-            /**
-             * Created At
-             * Format: date-time
-             * @description Creation timestamp
-             */
-            created_at?: string;
-            /**
-             * Updated At
-             * Format: date-time
-             * @description Last update timestamp
-             */
-            updated_at?: string;
-            /**
-             * Gitlab Project Id
-             * @description GitLab project ID if repository is created
-             */
-            gitlab_project_id?: number | null;
-            /**
-             * Gitlab Project Url
-             * @description GitLab project URL if repository is created
-             */
-            gitlab_project_url?: string | null;
-            /**
-             * Git Url
-             * @description Git clone URL (can be different from gitlab_project_url)
-             */
-            git_url?: string | null;
-            /**
-             * Git Branch
-             * @description Default git branch for sandbox operations
-             * @default main
-             */
-            git_branch: string | null;
-            /**
-             * Git Provider
-             * @description Which git provider backs this workspace
-             * @default gitlab
-             * @enum {string}
-             */
-            git_provider: "gitlab" | "github";
-            /**
-             * Github Repo Full Name
-             * @description GitHub repo full name (owner/repo) when provider is GitHub
-             */
-            github_repo_full_name?: string | null;
-            /**
-             * Is Sandbox
-             * @description Whether this is a cloud sandbox project
-             * @default false
-             */
-            is_sandbox: boolean;
-            /**
-             * Project Template Id
-             * @description ID of template used for initialization
-             */
-            project_template_id?: string | null;
-            /**
-             * Project Mode
-             * @description Project mode: 'vibe' for template-based projects, 'code' for scratch projects
-             * @default code
-             * @enum {string}
-             */
-            project_mode: "vibe" | "code";
-            /**
-             * Mcp Servers
-             * @description List of configured MCP servers
-             */
-            mcp_servers?: components["schemas"]["MCPServerConfig"][];
-            /**
-             * Show Branding
-             * @description Whether Kolega branding should be shown in deployments
-             * @default true
-             */
-            show_branding: boolean;
-            /**
-             * E2B Template Id
-             * @description E2B template ID to use for sandboxes
-             */
-            e2b_template_id?: string | null;
-            /**
-             * Active Sandbox Id
-             * @description ID of currently running sandbox
-             */
-            active_sandbox_id?: string | null;
-            /**
-             * Sandbox Last Used
-             * @description Last time the sandbox was used
-             */
-            sandbox_last_used?: string | null;
-            /**
-             * Sandbox Host
-             * @description Host URL for accessing services on port 9001 in the sandbox
-             */
-            sandbox_host?: string | null;
-            /**
-             * Sandbox Launch Task Id
-             * @description Celery task ID for ongoing sandbox creation
-             */
-            sandbox_launch_task_id?: string | null;
-            /**
-             * Latest Screenshot Url
-             * @description Presigned URL for the latest project screenshot
-             */
-            latest_screenshot_url?: string | null;
-            /**
-             * Latest Screenshot S3 Key
-             * @description S3 key for the latest project screenshot
-             */
-            latest_screenshot_s3_key?: string | null;
-            /**
-             * Latest Screenshot Timestamp
-             * @description When the latest screenshot was taken
-             */
-            latest_screenshot_timestamp?: string | null;
-            /**
-             * Template Slug
-             * @description Slug of the template used for this workspace
-             */
-            template_slug?: string | null;
-            /**
-             * Deployed Url
-             * @description Compute the deployed URL from subdomain and KOLEGA_APPS_DOMAIN environment variable.
-             */
-            readonly deployed_url: string | null;
-        };
-        /**
-         * CreatePRRequest
-         * @description Request model for creating a PR from a fix.
-         */
-        kolega_dev__models__fix__CreatePRRequest: {
-            /**
-             * Title
-             * @description PR title (auto-generated by LLM if not provided)
-             */
-            title?: string | null;
-            /**
-             * Body
-             * @description PR body in markdown (auto-generated by LLM if not provided)
-             */
-            body?: string | null;
-            /**
-             * Branch Name
-             * @description Custom branch name (auto-generated if not provided)
-             */
-            branch_name?: string | null;
-        };
-        /** CreatePRRequest */
-        kolega_dev__routes__github_repository_router__CreatePRRequest: {
-            /** Repo Full Name */
-            repo_full_name: string;
-            /** Title */
-            title: string;
-            /** Body */
-            body: string;
-            /** Head */
-            head: string;
-            /**
-             * Base
-             * @default main
-             */
-            base: string;
-        };
     };
     responses: never;
     parameters: never;
@@ -9514,6 +8870,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicPullRequestsCreatedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_secrets_check_api_v1_repositories__repository_id__pull_requests__pr_number__secrets_check_get: {
+        parameters: {
+            query?: {
+                /** @description Commit to report on; defaults to the newest checked one. */
+                head_sha?: string | null;
+            };
+            header?: never;
+            path: {
+                repository_id: string;
+                pr_number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSecretsCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_secrets_check_api_v1_repositories__repository_id__pull_requests__pr_number__secrets_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+                pr_number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublicSecretsCheckRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSecretsCheckResponse"];
                 };
             };
             /** @description Validation Error */

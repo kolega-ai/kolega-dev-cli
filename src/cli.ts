@@ -11,6 +11,7 @@ import { registerFindingsCommands } from "./commands/findings.js";
 import { registerFixesCommands } from "./commands/fixes.js";
 import { registerQuotaCommand } from "./commands/quota.js";
 import { registerMcpCommand } from "./commands/mcp.js";
+import { registerPrCheckCommand } from "./commands/pr-check.js";
 import { handleError } from "./ui/errors.js";
 
 async function loadVersion(): Promise<string> {
@@ -43,6 +44,7 @@ async function main(): Promise<void> {
   registerFixesCommands(program, version);
   registerQuotaCommand(program, version);
   registerMcpCommand(program, version);
+  registerPrCheckCommand(program, version);
 
   await program.parseAsync(process.argv);
 }

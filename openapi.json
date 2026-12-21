@@ -1432,6 +1432,147 @@
         }
       }
     },
+    "/api/v1/repositories/{repository_id}/pull-requests/{pr_number}/secrets-check": {
+      "post": {
+        "tags": [
+          "public-api",
+          "public-api"
+        ],
+        "summary": "Request Secrets Check",
+        "description": "Start or join the secrets check for a pull request's head commit.",
+        "operationId": "request_secrets_check_api_v1_repositories__repository_id__pull_requests__pr_number__secrets_check_post",
+        "parameters": [
+          {
+            "name": "repository_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Repository Id"
+            }
+          },
+          {
+            "name": "pr_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Pr Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PublicSecretsCheckRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSecretsCheckResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "public-api",
+          "public-api"
+        ],
+        "summary": "Get Secrets Check",
+        "description": "The secrets check result for a pull request.",
+        "operationId": "get_secrets_check_api_v1_repositories__repository_id__pull_requests__pr_number__secrets_check_get",
+        "parameters": [
+          {
+            "name": "repository_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Repository Id"
+            }
+          },
+          {
+            "name": "pr_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Pr Number"
+            }
+          },
+          {
+            "name": "head_sha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Commit to report on; defaults to the newest checked one.",
+              "title": "Head Sha"
+            },
+            "description": "Commit to report on; defaults to the newest checked one."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSecretsCheckResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/quotas/balance": {
       "get": {
         "tags": [
@@ -1458,6 +1599,92 @@
   },
   "components": {
     "schemas": {
+      "AdminOrganizationLookupItem": {
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "title": "Organization Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Email"
+          },
+          "matched_user_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched User Email"
+          },
+          "matched_user_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched User Role"
+          },
+          "has_quota_override": {
+            "type": "boolean",
+            "title": "Has Quota Override",
+            "default": false
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "organization_id",
+          "name"
+        ],
+        "title": "AdminOrganizationLookupItem",
+        "description": "An organization matched by the admin organization lookup."
+      },
+      "AdminOrganizationLookupResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminOrganizationLookupItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "AdminOrganizationLookupResponse",
+        "description": "Organizations matching an admin lookup query."
+      },
       "AdminResetPasswordRequest": {
         "properties": {
           "identifier": {
@@ -1989,6 +2216,12 @@
             "type": "array",
             "title": "Pr Scan Engines",
             "description": "Enabled PR/MR scan engines for this repository"
+          },
+          "pr_block_on_secrets": {
+            "type": "boolean",
+            "title": "Pr Block On Secrets",
+            "description": "Post a failing GitHub check when a PR adds a secret, so branch protection can block the merge",
+            "default": false
           }
         },
         "type": "object",
@@ -2152,18 +2385,6 @@
             ],
             "title": "Repositories",
             "description": "Updated repository list"
-          },
-          "archived": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Archived",
-            "description": "Whether the application is archived"
           }
         },
         "type": "object",
@@ -2773,17 +2994,6 @@
       },
       "BundleTopupResponse": {
         "properties": {
-          "payment_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Payment Url"
-          },
           "checkout": {
             "anyOf": [
               {
@@ -3273,38 +3483,6 @@
         "type": "object",
         "title": "CodeCommitStatusResponse"
       },
-      "CommitFilesRequest": {
-        "properties": {
-          "repo_full_name": {
-            "type": "string",
-            "title": "Repo Full Name"
-          },
-          "branch": {
-            "type": "string",
-            "title": "Branch"
-          },
-          "files": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Files"
-          },
-          "commit_message": {
-            "type": "string",
-            "title": "Commit Message"
-          }
-        },
-        "type": "object",
-        "required": [
-          "repo_full_name",
-          "branch",
-          "files",
-          "commit_message"
-        ],
-        "title": "CommitFilesRequest"
-      },
       "ComplianceOverviewResponseV2": {
         "properties": {
           "organization_id": {
@@ -3438,106 +3616,48 @@
         "title": "ComplianceRequirementsResponse",
         "description": "Response model for compliance requirements endpoint."
       },
-      "ConversationMessage": {
+      "CreatePRRequest": {
         "properties": {
-          "role": {
-            "type": "string",
-            "enum": [
-              "user",
-              "assistant",
-              "system"
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Role",
-            "description": "Message role"
+            "title": "Title",
+            "description": "PR title (auto-generated by LLM if not provided)"
           },
-          "content": {
-            "type": "string",
-            "title": "Content",
-            "description": "Message content"
-          }
-        },
-        "type": "object",
-        "required": [
-          "role",
-          "content"
-        ],
-        "title": "ConversationMessage",
-        "description": "Message in a conversation for suggestion generation."
-      },
-      "CreateBranchRequest": {
-        "properties": {
-          "repo_full_name": {
-            "type": "string",
-            "title": "Repo Full Name",
-            "description": "owner/repo"
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body",
+            "description": "PR body in markdown (auto-generated by LLM if not provided)"
           },
           "branch_name": {
-            "type": "string",
-            "title": "Branch Name"
-          },
-          "from_branch": {
-            "type": "string",
-            "title": "From Branch",
-            "default": "main"
-          }
-        },
-        "type": "object",
-        "required": [
-          "repo_full_name",
-          "branch_name"
-        ],
-        "title": "CreateBranchRequest"
-      },
-      "CreateMemoryRequest": {
-        "properties": {
-          "memory_type": {
-            "type": "string",
-            "enum": [
-              "fact",
-              "preference",
-              "event",
-              "action"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Memory Type",
-            "description": "Type of memory"
-          },
-          "content": {
-            "type": "string",
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Content",
-            "description": "Memory content"
+            "title": "Branch Name",
+            "description": "Custom branch name (auto-generated if not provided)"
           }
         },
         "type": "object",
-        "required": [
-          "memory_type",
-          "content"
-        ],
-        "title": "CreateMemoryRequest",
-        "description": "Request to create a new memory."
-      },
-      "CreateMemoryResponse": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "const": "accepted",
-            "title": "Status",
-            "description": "Request status",
-            "default": "accepted"
-          },
-          "task_id": {
-            "type": "string",
-            "title": "Task Id",
-            "description": "Celery task ID for tracking"
-          }
-        },
-        "type": "object",
-        "required": [
-          "task_id"
-        ],
-        "title": "CreateMemoryResponse",
-        "description": "Response for async memory creation."
+        "title": "CreatePRRequest",
+        "description": "Request model for creating a PR from a fix."
       },
       "CreatePRResponse": {
         "properties": {
@@ -3564,69 +3684,6 @@
         ],
         "title": "CreatePRResponse",
         "description": "Response model for PR creation."
-      },
-      "CreateRejectedMemoryRequest": {
-        "properties": {
-          "memory_type": {
-            "type": "string",
-            "enum": [
-              "fact",
-              "preference",
-              "event",
-              "action"
-            ],
-            "title": "Memory Type",
-            "description": "Type of memory"
-          },
-          "content": {
-            "type": "string",
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Content",
-            "description": "Memory content"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason",
-            "description": "Reason for rejection"
-          }
-        },
-        "type": "object",
-        "required": [
-          "memory_type",
-          "content"
-        ],
-        "title": "CreateRejectedMemoryRequest",
-        "description": "Request to create a rejected memory."
-      },
-      "CreateRejectedMemoryResponse": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "const": "accepted",
-            "title": "Status",
-            "description": "Request status",
-            "default": "accepted"
-          },
-          "task_id": {
-            "type": "string",
-            "title": "Task Id",
-            "description": "Celery task ID for tracking"
-          }
-        },
-        "type": "object",
-        "required": [
-          "task_id"
-        ],
-        "title": "CreateRejectedMemoryResponse",
-        "description": "Response for async rejected memory creation."
       },
       "DataSensitivity": {
         "type": "string",
@@ -4309,6 +4366,18 @@
             "title": "Enclosing Symbol",
             "description": "Enclosing function/class name used by v3 fingerprinting (empty when unknown)"
           },
+          "secret_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Hash",
+            "description": "detect-secrets hash of the secret value (secrets findings)"
+          },
           "severity": {
             "$ref": "#/components/schemas/FindingSeverity",
             "description": "Severity level"
@@ -4497,6 +4566,18 @@
             ],
             "title": "Pr Commit Hash",
             "description": "Commit SHA for PR/MR findings"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review",
+            "description": "Whether the scanner requests automatic assessment"
           },
           "assessment_status": {
             "anyOf": [
@@ -5791,6 +5872,18 @@
             "title": "Enclosing Symbol",
             "description": "Enclosing function/class name used by v3 fingerprinting (empty when unknown)"
           },
+          "secret_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Hash",
+            "description": "detect-secrets hash of the secret value (secrets findings)"
+          },
           "severity": {
             "$ref": "#/components/schemas/FindingSeverity",
             "description": "Severity level"
@@ -5979,6 +6072,18 @@
             ],
             "title": "Pr Commit Hash",
             "description": "Commit SHA for PR/MR findings"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review",
+            "description": "Whether the scanner requests automatic assessment"
           },
           "assessment_status": {
             "anyOf": [
@@ -6603,6 +6708,18 @@
             "title": "Repo Full Name",
             "description": "Full repository name (owner/repo)"
           },
+          "provider_repository_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Repository Id",
+            "description": "Provider-native repository id (GitHub repository id); unlike the name, survives renames"
+          },
           "branch_name": {
             "type": "string",
             "title": "Branch Name",
@@ -7157,124 +7274,6 @@
         ],
         "title": "FrameworkData",
         "description": "Data for a compliance framework."
-      },
-      "GenerateSuggestionsRequest": {
-        "properties": {
-          "messages": {
-            "items": {
-              "$ref": "#/components/schemas/ConversationMessage"
-            },
-            "type": "array",
-            "title": "Messages",
-            "description": "Conversation messages"
-          },
-          "limit": {
-            "type": "integer",
-            "maximum": 10,
-            "minimum": 1,
-            "title": "Limit",
-            "description": "Max number of suggestions",
-            "default": 5
-          }
-        },
-        "type": "object",
-        "required": [
-          "messages"
-        ],
-        "title": "GenerateSuggestionsRequest",
-        "description": "Request to generate memory suggestions from conversation."
-      },
-      "GitHubConnectResponse": {
-        "properties": {
-          "authorization_url": {
-            "type": "string",
-            "title": "Authorization Url"
-          },
-          "state": {
-            "type": "string",
-            "title": "State"
-          }
-        },
-        "type": "object",
-        "required": [
-          "authorization_url",
-          "state"
-        ],
-        "title": "GitHubConnectResponse"
-      },
-      "GitHubStatusResponse": {
-        "properties": {
-          "connected": {
-            "type": "boolean",
-            "title": "Connected",
-            "default": false
-          },
-          "github_username": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Github Username"
-          },
-          "github_email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Github Email"
-          },
-          "scopes": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Scopes"
-          },
-          "connected_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Connected At"
-          },
-          "avatar_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Avatar Url"
-          },
-          "manage_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Manage Url"
-          }
-        },
-        "type": "object",
-        "title": "GitHubStatusResponse"
       },
       "GroupData": {
         "properties": {
@@ -8180,122 +8179,6 @@
         "title": "LinkPRResponse",
         "description": "Response model for linking a PR to a finding."
       },
-      "MCPServerConfig": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "streamable_http",
-              "sse"
-            ],
-            "title": "Type",
-            "default": "streamable_http"
-          },
-          "url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url"
-          },
-          "headers": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Headers",
-            "default": {}
-          },
-          "env": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Env",
-            "default": {}
-          },
-          "auth_type": {
-            "type": "string",
-            "enum": [
-              "none",
-              "headers",
-              "oauth"
-            ],
-            "title": "Auth Type",
-            "default": "none"
-          },
-          "oauth_scopes": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Oauth Scopes"
-          },
-          "enabled": {
-            "type": "boolean",
-            "title": "Enabled",
-            "default": false
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "verified",
-              "failed"
-            ],
-            "title": "Status",
-            "default": "pending"
-          },
-          "error_message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Message"
-          },
-          "command": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Command"
-          },
-          "args": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Args",
-            "default": []
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "MCPServerConfig",
-        "description": "Configuration for a Model Context Protocol (MCP) server."
-      },
       "MemberListResponse": {
         "properties": {
           "members": {
@@ -8317,121 +8200,6 @@
         ],
         "title": "MemberListResponse",
         "description": "Response model for listing organization members."
-      },
-      "Memory": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id",
-            "description": "Unique memory identifier from Funes"
-          },
-          "workspace_id": {
-            "type": "string",
-            "title": "Workspace Id",
-            "description": "Workspace ID (used as user_id in Funes)"
-          },
-          "memory_type": {
-            "type": "string",
-            "enum": [
-              "fact",
-              "preference",
-              "event",
-              "action"
-            ],
-            "title": "Memory Type",
-            "description": "Type of memory"
-          },
-          "content": {
-            "type": "string",
-            "title": "Content",
-            "description": "Memory content"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At",
-            "description": "Creation timestamp"
-          },
-          "active": {
-            "type": "boolean",
-            "title": "Active",
-            "description": "Whether memory is active",
-            "default": true
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "workspace_id",
-          "memory_type",
-          "content",
-          "created_at"
-        ],
-        "title": "Memory",
-        "description": "Memory model representing a stored memory from Funes API."
-      },
-      "MemoryListResponse": {
-        "properties": {
-          "memories": {
-            "items": {
-              "$ref": "#/components/schemas/Memory"
-            },
-            "type": "array",
-            "title": "Memories",
-            "description": "List of memories"
-          }
-        },
-        "type": "object",
-        "title": "MemoryListResponse",
-        "description": "Response containing list of memories."
-      },
-      "MemorySuggestion": {
-        "properties": {
-          "memory_type": {
-            "type": "string",
-            "enum": [
-              "fact",
-              "preference",
-              "event",
-              "action"
-            ],
-            "title": "Memory Type",
-            "description": "Suggested memory type"
-          },
-          "content": {
-            "type": "string",
-            "title": "Content",
-            "description": "Suggested memory content"
-          },
-          "rationale": {
-            "type": "string",
-            "title": "Rationale",
-            "description": "Explanation for why this should be remembered"
-          }
-        },
-        "type": "object",
-        "required": [
-          "memory_type",
-          "content",
-          "rationale"
-        ],
-        "title": "MemorySuggestion",
-        "description": "Memory suggestion from Funes AI."
-      },
-      "MemorySuggestionsResponse": {
-        "properties": {
-          "suggestions": {
-            "items": {
-              "$ref": "#/components/schemas/MemorySuggestion"
-            },
-            "type": "array",
-            "title": "Suggestions",
-            "description": "List of suggested memories"
-          }
-        },
-        "type": "object",
-        "title": "MemorySuggestionsResponse",
-        "description": "Response containing memory suggestions."
       },
       "Message": {
         "properties": {
@@ -9818,6 +9586,18 @@
             "title": "Max Applications",
             "description": "Max applications (-1 = unlimited, null = tier default)"
           },
+          "max_public_repositories": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Public Repositories",
+            "description": "Max active public repositories (-1 = unlimited, null = default)"
+          },
           "reason": {
             "anyOf": [
               {
@@ -10515,6 +10295,18 @@
             "description": "If True, closing a finding without a fix (resolved / ignored / false_positive) requires a reason",
             "default": false
           },
+          "source_scan_invitation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Scan Invitation Id",
+            "description": "Scan invitation this organization was created from, if any"
+          },
           "member_count": {
             "anyOf": [
               {
@@ -10884,98 +10676,6 @@
         ],
         "title": "ProfileConfidence",
         "description": "Confidence level of AI-derived profile."
-      },
-      "PromptDebugRequest": {
-        "properties": {
-          "workspace_id": {
-            "type": "string",
-            "title": "Workspace Id"
-          },
-          "agent_type": {
-            "type": "string",
-            "title": "Agent Type"
-          },
-          "mode": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mode"
-          }
-        },
-        "type": "object",
-        "required": [
-          "workspace_id",
-          "agent_type"
-        ],
-        "title": "PromptDebugRequest",
-        "description": "Request model for prompt debugging."
-      },
-      "PromptDebugResponse": {
-        "properties": {
-          "workspace_id": {
-            "type": "string",
-            "title": "Workspace Id"
-          },
-          "agent_type": {
-            "type": "string",
-            "title": "Agent Type"
-          },
-          "mode": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mode"
-          },
-          "template_info": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Template Info"
-          },
-          "integrations": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Integrations"
-          },
-          "prompt_length": {
-            "type": "integer",
-            "title": "Prompt Length"
-          },
-          "prompt": {
-            "type": "string",
-            "title": "Prompt"
-          }
-        },
-        "type": "object",
-        "required": [
-          "workspace_id",
-          "agent_type",
-          "mode",
-          "template_info",
-          "integrations",
-          "prompt_length",
-          "prompt"
-        ],
-        "title": "PromptDebugResponse",
-        "description": "Response model for prompt debugging."
       },
       "PublicApiKeySummary": {
         "properties": {
@@ -13454,6 +13154,152 @@
         "title": "PublicScanStatus",
         "description": "Publicly displayed security status."
       },
+      "PublicSecretsCheckRequest": {
+        "properties": {
+          "head_sha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Sha",
+            "description": "Commit the caller is checking; the request fails with HEAD_MOVED if the pull request moved on."
+          }
+        },
+        "type": "object",
+        "title": "PublicSecretsCheckRequest",
+        "description": "Request body for ``POST /api/v1/repositories/{repository_id}/pull-requests/{pr_number}/secrets-check``."
+      },
+      "PublicSecretsCheckResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "passed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Status",
+            "description": "pending while scanning; passed or failed when done; skipped when the PR isn't checked."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "scanning",
+              "clean",
+              "blocked",
+              "scan_failed",
+              "not_default_branch"
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "pr_number": {
+            "type": "integer",
+            "title": "Pr Number"
+          },
+          "head_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Sha"
+          },
+          "scan_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Id",
+            "description": "The scan batch for this commit."
+          },
+          "secrets": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSecretsCheckSecret"
+            },
+            "type": "array",
+            "title": "Secrets"
+          },
+          "dismissed_count": {
+            "type": "integer",
+            "title": "Dismissed Count",
+            "default": 0
+          },
+          "app_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Url",
+            "description": "The scan in the web app."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "message",
+          "pr_number"
+        ],
+        "title": "PublicSecretsCheckResponse",
+        "description": "Whether a pull request adds secrets."
+      },
+      "PublicSecretsCheckSecret": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "title": "Finding Id"
+          },
+          "file_path": {
+            "type": "string",
+            "title": "File Path"
+          },
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "app_url": {
+            "type": "string",
+            "title": "App Url",
+            "description": "The finding in the web app, where it can be marked a false positive."
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding_id",
+          "file_path",
+          "line",
+          "title",
+          "app_url"
+        ],
+        "title": "PublicSecretsCheckSecret",
+        "description": "A secret the pull request adds that isn't dismissed."
+      },
       "QuotaBalanceResponse": {
         "properties": {
           "period_start": {
@@ -13608,17 +13454,6 @@
       },
       "QuotaTopupResponse": {
         "properties": {
-          "payment_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Payment Url"
-          },
           "checkout": {
             "anyOf": [
               {
@@ -13654,85 +13489,6 @@
           "amount"
         ],
         "title": "QuotaTopupResponse"
-      },
-      "RejectedMemory": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id",
-            "description": "Unique rejected memory identifier from Funes"
-          },
-          "workspace_id": {
-            "type": "string",
-            "title": "Workspace Id",
-            "description": "Workspace ID (used as user_id in Funes)"
-          },
-          "memory_type": {
-            "type": "string",
-            "enum": [
-              "fact",
-              "preference",
-              "event",
-              "action"
-            ],
-            "title": "Memory Type",
-            "description": "Type of memory"
-          },
-          "content": {
-            "type": "string",
-            "title": "Content",
-            "description": "Rejected memory content"
-          },
-          "normalized_content": {
-            "type": "string",
-            "title": "Normalized Content",
-            "description": "Normalized content for deduplication"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason",
-            "description": "Reason for rejection"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At",
-            "description": "Creation timestamp"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "workspace_id",
-          "memory_type",
-          "content",
-          "normalized_content",
-          "created_at"
-        ],
-        "title": "RejectedMemory",
-        "description": "Rejected memory model from Funes API."
-      },
-      "RejectedMemoryListResponse": {
-        "properties": {
-          "rejected_memories": {
-            "items": {
-              "$ref": "#/components/schemas/RejectedMemory"
-            },
-            "type": "array",
-            "title": "Rejected Memories",
-            "description": "List of rejected memories"
-          }
-        },
-        "type": "object",
-        "title": "RejectedMemoryListResponse",
-        "description": "Response containing list of rejected memories."
       },
       "RepoEnvironmentVariableCreate": {
         "properties": {
@@ -16469,18 +16225,6 @@
             "type": "string",
             "title": "Tier Name",
             "description": "Subscription tier name"
-          },
-          "payment_method_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Payment Method Id",
-            "description": "Saved payment method ID"
           }
         },
         "type": "object",
@@ -18203,869 +17947,6 @@
         "type": "object",
         "title": "WorkloadSummary",
         "description": "Summary counts by urgency for workload queue."
-      },
-      "WorkspaceRequest": {
-        "properties": {
-          "directory_path": {
-            "type": "string",
-            "title": "Directory Path"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "is_sandbox": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Sandbox",
-            "default": false
-          },
-          "project_template_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Project Template Id"
-          },
-          "git_provider": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "gitlab",
-                  "github"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Git Provider"
-          },
-          "github_repo_full_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Github Repo Full Name"
-          },
-          "github_branch": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Github Branch"
-          },
-          "github_private": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Github Private",
-            "default": true
-          },
-          "import_template_into_existing_if_empty": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Import Template Into Existing If Empty",
-            "default": false
-          }
-        },
-        "type": "object",
-        "required": [
-          "directory_path"
-        ],
-        "title": "WorkspaceRequest",
-        "description": "Request model for creating a workspace."
-      },
-      "WorkspaceResponse": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id",
-            "description": "Unique identifier for the workspace"
-          },
-          "user_id": {
-            "type": "string",
-            "title": "User Id",
-            "description": "ID of the user who created this workspace"
-          },
-          "organization_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Organization Id",
-            "description": "Organization this workspace belongs to"
-          },
-          "directory_path": {
-            "type": "string",
-            "title": "Directory Path",
-            "description": "Path to the workspace directory"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name",
-            "description": "Display name for the workspace"
-          },
-          "subdomain": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Subdomain",
-            "description": "Unique subdomain for the workspace (e.g., 'inquisitive-ocelot-abc012')"
-          },
-          "port": {
-            "type": "integer",
-            "title": "Port",
-            "description": "Port number for the workspace server",
-            "default": 8000
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At",
-            "description": "Creation timestamp"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At",
-            "description": "Last update timestamp"
-          },
-          "gitlab_project_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gitlab Project Id",
-            "description": "GitLab project ID if repository is created"
-          },
-          "gitlab_project_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gitlab Project Url",
-            "description": "GitLab project URL if repository is created"
-          },
-          "git_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Git Url",
-            "description": "Git clone URL (can be different from gitlab_project_url)"
-          },
-          "git_branch": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Git Branch",
-            "description": "Default git branch for sandbox operations",
-            "default": "main"
-          },
-          "git_provider": {
-            "type": "string",
-            "enum": [
-              "gitlab",
-              "github"
-            ],
-            "title": "Git Provider",
-            "description": "Which git provider backs this workspace",
-            "default": "gitlab"
-          },
-          "github_repo_full_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Github Repo Full Name",
-            "description": "GitHub repo full name (owner/repo) when provider is GitHub"
-          },
-          "is_sandbox": {
-            "type": "boolean",
-            "title": "Is Sandbox",
-            "description": "Whether this is a cloud sandbox project",
-            "default": false
-          },
-          "project_template_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Project Template Id",
-            "description": "ID of template used for initialization"
-          },
-          "project_mode": {
-            "type": "string",
-            "enum": [
-              "vibe",
-              "code"
-            ],
-            "title": "Project Mode",
-            "description": "Project mode: 'vibe' for template-based projects, 'code' for scratch projects",
-            "default": "code"
-          },
-          "mcp_servers": {
-            "items": {
-              "$ref": "#/components/schemas/MCPServerConfig"
-            },
-            "type": "array",
-            "title": "Mcp Servers",
-            "description": "List of configured MCP servers"
-          },
-          "show_branding": {
-            "type": "boolean",
-            "title": "Show Branding",
-            "description": "Whether Kolega branding should be shown in deployments",
-            "default": true
-          },
-          "e2b_template_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "E2B Template Id",
-            "description": "E2B template ID to use for sandboxes"
-          },
-          "active_sandbox_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Active Sandbox Id",
-            "description": "ID of currently running sandbox"
-          },
-          "sandbox_last_used": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sandbox Last Used",
-            "description": "Last time the sandbox was used"
-          },
-          "sandbox_host": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sandbox Host",
-            "description": "Host URL for accessing services on port 9001 in the sandbox"
-          },
-          "sandbox_launch_task_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sandbox Launch Task Id",
-            "description": "Celery task ID for ongoing sandbox creation"
-          },
-          "latest_screenshot_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Screenshot Url",
-            "description": "Presigned URL for the latest project screenshot"
-          },
-          "latest_screenshot_s3_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Screenshot S3 Key",
-            "description": "S3 key for the latest project screenshot"
-          },
-          "latest_screenshot_timestamp": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Screenshot Timestamp",
-            "description": "When the latest screenshot was taken"
-          },
-          "template_slug": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Template Slug",
-            "description": "Slug of the template used for this workspace"
-          },
-          "deployed_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Deployed Url",
-            "description": "Compute the deployed URL from subdomain and KOLEGA_APPS_DOMAIN environment variable.",
-            "readOnly": true
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "user_id",
-          "directory_path",
-          "deployed_url"
-        ],
-        "title": "WorkspaceResponse",
-        "description": "Response model for workspace that includes computed fields."
-      },
-      "WorkspaceWithAccess": {
-        "properties": {
-          "can_access": {
-            "type": "boolean",
-            "title": "Can Access",
-            "description": "Whether user can access this resource based on plan and integration requirements"
-          },
-          "can_access_message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Can Access Message",
-            "description": "User-friendly message explaining access restrictions if can_access is False"
-          },
-          "redirect_modal": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Redirect Modal",
-            "description": "Modal to open when access is blocked (e.g., 'account')"
-          },
-          "redirect_section": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Redirect Section",
-            "description": "Section within modal to navigate to (e.g., 'plan', 'integrations')"
-          },
-          "id": {
-            "type": "string",
-            "title": "Id",
-            "description": "Unique identifier for the workspace"
-          },
-          "user_id": {
-            "type": "string",
-            "title": "User Id",
-            "description": "ID of the user who created this workspace"
-          },
-          "organization_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Organization Id",
-            "description": "Organization this workspace belongs to"
-          },
-          "directory_path": {
-            "type": "string",
-            "title": "Directory Path",
-            "description": "Path to the workspace directory"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name",
-            "description": "Display name for the workspace"
-          },
-          "subdomain": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Subdomain",
-            "description": "Unique subdomain for the workspace (e.g., 'inquisitive-ocelot-abc012')"
-          },
-          "port": {
-            "type": "integer",
-            "title": "Port",
-            "description": "Port number for the workspace server",
-            "default": 8000
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At",
-            "description": "Creation timestamp"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At",
-            "description": "Last update timestamp"
-          },
-          "gitlab_project_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gitlab Project Id",
-            "description": "GitLab project ID if repository is created"
-          },
-          "gitlab_project_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gitlab Project Url",
-            "description": "GitLab project URL if repository is created"
-          },
-          "git_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Git Url",
-            "description": "Git clone URL (can be different from gitlab_project_url)"
-          },
-          "git_branch": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Git Branch",
-            "description": "Default git branch for sandbox operations",
-            "default": "main"
-          },
-          "git_provider": {
-            "type": "string",
-            "enum": [
-              "gitlab",
-              "github"
-            ],
-            "title": "Git Provider",
-            "description": "Which git provider backs this workspace",
-            "default": "gitlab"
-          },
-          "github_repo_full_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Github Repo Full Name",
-            "description": "GitHub repo full name (owner/repo) when provider is GitHub"
-          },
-          "is_sandbox": {
-            "type": "boolean",
-            "title": "Is Sandbox",
-            "description": "Whether this is a cloud sandbox project",
-            "default": false
-          },
-          "project_template_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Project Template Id",
-            "description": "ID of template used for initialization"
-          },
-          "project_mode": {
-            "type": "string",
-            "enum": [
-              "vibe",
-              "code"
-            ],
-            "title": "Project Mode",
-            "description": "Project mode: 'vibe' for template-based projects, 'code' for scratch projects",
-            "default": "code"
-          },
-          "mcp_servers": {
-            "items": {
-              "$ref": "#/components/schemas/MCPServerConfig"
-            },
-            "type": "array",
-            "title": "Mcp Servers",
-            "description": "List of configured MCP servers"
-          },
-          "show_branding": {
-            "type": "boolean",
-            "title": "Show Branding",
-            "description": "Whether Kolega branding should be shown in deployments",
-            "default": true
-          },
-          "e2b_template_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "E2B Template Id",
-            "description": "E2B template ID to use for sandboxes"
-          },
-          "active_sandbox_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Active Sandbox Id",
-            "description": "ID of currently running sandbox"
-          },
-          "sandbox_last_used": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sandbox Last Used",
-            "description": "Last time the sandbox was used"
-          },
-          "sandbox_host": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sandbox Host",
-            "description": "Host URL for accessing services on port 9001 in the sandbox"
-          },
-          "sandbox_launch_task_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sandbox Launch Task Id",
-            "description": "Celery task ID for ongoing sandbox creation"
-          },
-          "latest_screenshot_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Screenshot Url",
-            "description": "Presigned URL for the latest project screenshot"
-          },
-          "latest_screenshot_s3_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Screenshot S3 Key",
-            "description": "S3 key for the latest project screenshot"
-          },
-          "latest_screenshot_timestamp": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Screenshot Timestamp",
-            "description": "When the latest screenshot was taken"
-          },
-          "template_slug": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Template Slug",
-            "description": "Slug of the template used for this workspace"
-          },
-          "deployed_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Deployed Url",
-            "description": "Compute the deployed URL from subdomain and KOLEGA_APPS_DOMAIN environment variable.",
-            "readOnly": true
-          }
-        },
-        "type": "object",
-        "required": [
-          "can_access",
-          "id",
-          "user_id",
-          "directory_path",
-          "deployed_url"
-        ],
-        "title": "WorkspaceWithAccess",
-        "description": "Workspace response model with access control metadata for frontend display."
-      },
-      "kolega_dev__models__fix__CreatePRRequest": {
-        "properties": {
-          "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title",
-            "description": "PR title (auto-generated by LLM if not provided)"
-          },
-          "body": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Body",
-            "description": "PR body in markdown (auto-generated by LLM if not provided)"
-          },
-          "branch_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Branch Name",
-            "description": "Custom branch name (auto-generated if not provided)"
-          }
-        },
-        "type": "object",
-        "title": "CreatePRRequest",
-        "description": "Request model for creating a PR from a fix."
-      },
-      "kolega_dev__routes__github_repository_router__CreatePRRequest": {
-        "properties": {
-          "repo_full_name": {
-            "type": "string",
-            "title": "Repo Full Name"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "body": {
-            "type": "string",
-            "title": "Body"
-          },
-          "head": {
-            "type": "string",
-            "title": "Head"
-          },
-          "base": {
-            "type": "string",
-            "title": "Base",
-            "default": "main"
-          }
-        },
-        "type": "object",
-        "required": [
-          "repo_full_name",
-          "title",
-          "body",
-          "head"
-        ],
-        "title": "CreatePRRequest"
       }
     }
   }

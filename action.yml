@@ -1,0 +1,40 @@
+name: Kolega secrets check
+description: Fail a pull request that adds secrets, using Kolega DevSec
+author: Kolega
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  token:
+    description: Kolega API key with the scan:write scope. Store it as a repository secret.
+    required: true
+  repository:
+    description: Kolega repository ID. "default" works when your workspace has one repository.
+    required: false
+    default: default
+  timeout-minutes:
+    description: Give up (and fail) after this many minutes.
+    required: false
+    default: "30"
+  cli-version:
+    description: Version range of @kolegaai/cli to run.
+    required: false
+    default: "^2.8.0"
+  api-url:
+    description: Kolega API base URL.
+    required: false
+    default: https://api.kolega.dev
+
+runs:
+  using: composite
+  steps:
+    - name: Check the pull request for secrets
+      shell: bash
+      env:
+        KOLEGA_TOKEN: ${{ inputs.token }}
+        KOLEGA_API_URL: ${{ inputs.api-url }}
+        KOLEGA_REPOSITORY: ${{ inputs.repository }}
+        KOLEGA_TIMEOUT: ${{ inputs.timeout-minutes }}
+        KOLEGA_CLI_VERSION: ${{ inputs.cli-version }}
+      run: npx -y "@kolegaai/cli@${KOLEGA_CLI_VERSION}" pr-check "${KOLEGA_REPOSITORY}" --timeout "${KOLEGA_TIMEOUT}"

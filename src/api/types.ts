@@ -42,6 +42,10 @@ export type FixPullRequestSummary = Schemas["PublicFixPullRequestSummary"];
 export type CreatePullRequestsRequest = Schemas["PublicCreatePRRequest"];
 export type CreatedPullRequestsResponse = Schemas["PublicPullRequestsCreatedResponse"];
 
+export type SecretsCheck = Schemas["PublicSecretsCheckResponse"];
+export type SecretsCheckRequest = Schemas["PublicSecretsCheckRequest"];
+export type SecretsCheckSecret = Schemas["PublicSecretsCheckSecret"];
+
 export type QuotaCounter = Schemas["PublicQuotaCounter"];
 export type QuotaBalance = Schemas["PublicQuotaBalanceResponse"];
 export type RepositoryQuota = Schemas["PublicRepositoryQuota"];
